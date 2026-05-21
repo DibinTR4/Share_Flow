@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShareFlow</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+
+        body{
+            font-family: 'Inter', sans-serif;
+        }
+
+    </style>
+
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+    <div class="max-w-6xl mx-auto p-10">
+
+        <!-- HEADER -->
+
+        <div class="mb-12">
+
+            <h1 class="text-5xl font-bold text-blue-700">
+                ShareFlow
+            </h1>
+
+            <p class="text-gray-600 mt-3">
+                Secure file sharing platform
+            </p>
+
+        </div>
+
+        <!-- GRID -->
+
+        <div class="grid md:grid-cols-2 gap-8">
+
+            <!-- SEND -->
+
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+
+                <div class="mb-6">
+
+                    <div
+                        class="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center">
+
+                        <span class="text-3xl">
+                            ⬆️
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <h2 class="text-3xl font-bold mb-3">
+                    Send Files
+                </h2>
+
+                <p class="text-gray-500 mb-8">
+                    Upload files and share the generated code.
+                </p>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    class="w-full border rounded-xl p-3 mb-5"
+                >
+
+                <!-- STATUS -->
+
+                <div
+                    id="statusBox"
+                    class="hidden bg-blue-50 border border-blue-200 rounded-xl p-4 mb-5"
+                >
+
+                    <div
+                        id="loadingText"
+                        class="text-blue-700 font-medium"
+                    >
+                        Uploading...
+                    </div>
+
+                    <!-- SHARE CODE -->
+
+                    <div
+                        id="shareCodeBox"
+                        class="hidden mt-4"
+                    >
+
+                        <div class="text-sm text-gray-500 mb-2">
+                            Share Code
+                        </div>
+
+                        <div class="relative">
+
+                            <input
+                                id="shareCode"
+                                readonly
+                                class="w-full border rounded-xl p-4 pr-14 text-2xl font-bold text-center tracking-[10px]"
+                            >
+
+                            <button
+                                onclick="copyCode()"
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 transition"
+                            >
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    width="22"
+                                    height="22"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round">
+
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4
+                                            a2 2 0 0 1 2-2h9
+                                            a2 2 0 0 1 2 2v1">
+                                    </path>
+
+                                </svg>
+
+                            </button>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+
+                <button
+                    onclick="uploadFile()"
+                    class="w-full bg-blue-600 text-white py-4 rounded-xl font-semibold hover:bg-blue-700 transition"
+                >
+
+                    Start Upload
+
+                </button>
+
+            </div>
+
+            <!-- RECEIVE -->
+
+            <div class="bg-white rounded-3xl p-8 shadow-lg">
+
+                <div class="mb-6">
+
+                    <div
+                        class="w-16 h-16 rounded-2xl bg-green-100 flex items-center justify-center">
+
+                        <span class="text-3xl">
+                            ⬇️
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <h2 class="text-3xl font-bold mb-3">
+                    Receive Files
+                </h2>
+
+                <p class="text-gray-500 mb-8">
+                    Enter the 6 digit code to download.
+                </p>
+
+                <form
+                    action="/download"
+                    method="post"
+                >
+
+                    <input
+                        type="text"
+                        name="code"
+                        maxlength="6"
+                        required
+                        placeholder="Enter Code"
+                        class="w-full border rounded-xl p-4 text-2xl tracking-[10px] text-center mb-5 uppercase"
+                    >
+
+                    <button
+                        type="submit"
+                        class="w-full border-2 border-green-600 text-green-600 py-4 rounded-xl font-semibold hover:bg-green-600 hover:text-white transition"
+                    >
+
+                        Retrieve Transfer
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        async function uploadFile(){
+
+            const fileInput =
+                document.getElementById("fileInput");
+
+            const file =
+                fileInput.files[0];
+
+            if(!file){
+
+                alert("Please select a file");
+                return;
+            }
+
+            const statusBox =
+                document.getElementById("statusBox");
+
+            const loadingText =
+                document.getElementById("loadingText");
+
+            const shareCodeBox =
+                document.getElementById("shareCodeBox");
+
+            const shareCode =
+                document.getElementById("shareCode");
+
+            statusBox.classList.remove("hidden");
+
+            shareCodeBox.classList.add("hidden");
+
+            loadingText.innerText = "Uploading...";
+
+            const formData = new FormData();
+
+            formData.append("file", file);
+
+            try{
+
+                const response = await fetch("/upload", {
+
+                    method: "POST",
+                    body: formData
+
+                });
+
+                const result = await response.json();
+
+                loadingText.innerText =
+                    "Upload Successful";
+
+                shareCode.value =
+                    result.share_code;
+
+                shareCodeBox.classList.remove("hidden");
+
+            }
+            catch(error){
+
+                loadingText.innerText =
+                    "Upload Failed";
+
+                console.error(error);
+
+            }
+
+        }
+
+        function copyCode(){
+
+            const shareCode =
+                document.getElementById("shareCode");
+
+            shareCode.select();
+
+            navigator.clipboard.writeText(
+                shareCode.value
+            );
+
+            alert("Code copied");
+
+        }
+
+    </script>
+
+</body>
+
+</html>
